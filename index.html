@@ -70,6 +70,9 @@ textarea.box:focus{outline:none;border-color:var(--y-strong);box-shadow:0 0 0 3p
 .check.small input:checked::after{width:4px;height:8px}
 
 .center{display:flex;flex-direction:column;justify-content:center;gap:14px;padding-top:44px}
+.c-head{display:none}
+.c-body{display:flex;flex-direction:column;gap:14px}
+.hdr-note{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .actions{display:grid;gap:14px}
 .btn{position:relative;background:#000;border:1px solid var(--y);color:var(--y);min-height:56px;padding:10px 14px;font-size:16px;cursor:pointer;border-radius:2px;transition:background var(--t),color var(--t),box-shadow var(--t)}
 .btn:hover{background:var(--y);color:#000}
@@ -187,6 +190,69 @@ footer{color:var(--muted);text-align:center;font-size:12.5px;padding:0 16px 28px
   table.data th,table.data td{padding:5px 6px}
   .hide-sm{display:none}
 }
+/* ---------- desktop: everything fits in one window, no page scroll ---------- */
+@media (min-width:901px) and (min-height:600px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+  header.top{padding-top:10px;padding-bottom:10px;flex:none}
+  footer{display:none}
+  main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:clamp(12px,1.8vh,20px);padding:clamp(12px,1.8vh,20px) clamp(14px,2.4vw,36px) clamp(12px,1.8vh,20px)}
+  .converter{flex:none;height:clamp(330px,41vh,520px);grid-template-columns:minmax(0,1fr) clamp(350px,27vw,420px) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;column-gap:clamp(16px,2vw,32px);row-gap:8px}
+  .pane,.center{grid-row:1/-1;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:8px;padding:0}
+  .pane > *,.center > *{grid-column:1}
+  .pane-head,.c-head{grid-row:1}
+  textarea.box,.c-body{grid-row:2}
+  .pane-head{margin:0;min-height:30px;justify-content:space-between}
+  .pane-head label{font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pane-tools{position:static;transform:none;flex:none}
+  .form-grid{grid-template-columns:2fr 1fr 1fr 1fr}
+  .form-grid .wide{grid-column:auto}
+  textarea.box{min-height:0;height:100%;resize:none}
+  .pane-foot,.stats{grid-row:3;margin:0;align-self:center}
+  .pane-foot{justify-self:start}
+  .pane-foot .check{padding-left:0}
+  .stats{justify-self:end;min-height:0;max-width:calc(100% - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+  .c-head{display:flex;align-self:center;margin:0;font-size:12px}
+  .c-body{min-height:0;justify-content:space-between;gap:10px}
+  .c-foot{grid-row:3;align-self:center;justify-self:center}
+  .actions{grid-template-columns:1fr 1fr;gap:8px}
+  .btn{min-height:0;height:clamp(40px,5.2vh,52px);font-size:13.5px;padding:6px 10px;line-height:1.2;white-space:nowrap}
+  .card{padding:7px 11px}
+  .card .v{font-size:13.5px}
+  .btn .k{font-size:9.5px;right:5px;bottom:2px}
+  .more{grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:stretch}
+  .more .group-title{grid-column:1/-1;margin:0}
+  .more .row2{display:contents}
+  .more .btn.sm,.util .btn{height:38px;min-height:38px;padding:4px 12px}
+  .center select.sel{height:38px}
+  .util{gap:8px}
+  section.tools{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}
+  .tablist{flex:none}
+  .tab{padding:10px 16px 9px}
+  .panel{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:14px clamp(14px,1.8vw,22px)}
+  .panel[hidden]{display:none}
+  .panel > *{flex:none}
+  .panel p.hint{margin-bottom:10px}
+  .panel .scroll{flex:0 1 auto;min-height:120px;max-height:none}
+  .toolbar{margin-bottom:10px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+  .bits{margin-top:12px}
+  .btnrow{margin-top:12px}
+  .note{margin-top:6px}
+  #p-num:not([hidden]){flex-flow:row wrap;align-content:flex-start;column-gap:28px}
+  #p-num > *{flex:0 0 100%}
+  #p-num > .bits{flex:0 1 auto}
+  #p-num > .btnrow{flex:1 1 300px;align-self:flex-end;justify-content:flex-end}
+}
+@media (min-width:901px) and (max-width:1100px) and (min-height:600px){
+  .hdr-note{display:none}
+}
+@media (min-width:901px) and (max-width:1280px) and (min-height:600px){
+  .center .btn .k{display:none}
+  .form-grid{grid-template-columns:1.4fr 1fr 1fr 1fr}
+}
+@media (max-width:900px){ .hdr-note{display:none} }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
@@ -200,6 +266,7 @@ footer{color:var(--muted);text-align:center;font-size:12.5px;padding:0 16px 28px
     <div class="sub">Binary-Converter · binary, hex, Base64, number bases, bitwise &amp; hashes</div>
   </div>
   <div class="spacer"></div>
+  <span class="hdr-note">Runs locally in your browser</span>
   <button class="icon-btn help-btn" id="helpBtn" title="Help and keyboard shortcuts (?)" aria-label="Help and keyboard shortcuts">?</button>
 </header>
 
@@ -224,6 +291,8 @@ footer{color:var(--muted);text-align:center;font-size:12.5px;padding:0 16px 28px
 
     <!-- CENTER BUTTONS -->
     <div class="center">
+      <div class="c-head group-title">Convert</div>
+      <div class="c-body">
       <div class="actions" role="group" aria-label="Conversions">
         <button class="btn" data-act="enc" data-codec="bin8">Convert to 8-Bit Binary<span class="k">Alt+1</span></button>
         <button class="btn" data-act="dec" data-codec="bin8">8-Bit Binary to Text<span class="k">Alt+2</span></button>
@@ -248,7 +317,8 @@ footer{color:var(--muted);text-align:center;font-size:12.5px;padding:0 16px 28px
         <button class="btn" data-copy="txtOut" title="Copy output (Alt+C)">Copy</button>
         <button class="btn" id="clearAll" title="Clear both boxes (Alt+L)">Clear</button>
       </div>
-      <label class="check small" title="The original app moved text from one box to the other"><input type="checkbox" id="chkMove" checked> Clear source box after converting</label>
+      </div>
+      <label class="check small c-foot" title="The original app moved text from one box to the other"><input type="checkbox" id="chkMove" checked> Clear source box after converting</label>
     </div>
 
     <!-- OUTPUT -->
