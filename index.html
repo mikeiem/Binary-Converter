@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Convert text to 8-bit and 16-bit binary, hex, octal, decimal, Base64, URL and HTML encoding, plus number bases, bitwise operations, hashes and an ASCII table.">
+<meta name="theme-color" content="#000000">
+<title>Binary Converter — Text ⇄ Binary, Hex, Base64 &amp; more</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' font-weight='700' fill='%23ffe14d' text-anchor='middle'%3E01%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#000;
+  --panel:#0a0a06;
+  --panel2:#11100a;
+  --y:#ffe14d;
+  --y-strong:#ffd400;
+  --y-dim:#b9a648;
+  --y-faint:#5d5424;
+  --line:#3b3617;
+  --line-2:#262310;
+  --text:#fff3b0;
+  --muted:#a89c66;
+  --err:#ff7a6b;
+  --ok:#8be38b;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,"Liberation Mono",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius:10px;
+  --t:.16s;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--y);font:15px/1.45 var(--sans);min-height:100vh;
+  background-image:radial-gradient(1200px 500px at 50% -200px,rgba(255,225,77,.07),transparent 70%);}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:var(--y)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--y-strong);outline-offset:2px}
+
+/* ---------- header ---------- */
+header.top{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,36px);border-bottom:1px solid var(--line-2)}
+.logo{width:38px;height:38px;border-radius:9px;border:1px solid var(--y-faint);display:grid;place-items:center;font:700 14px var(--mono);letter-spacing:1px;color:var(--y);background:linear-gradient(180deg,#141206,#000)}
+header h1{margin:0;font-size:clamp(17px,2.2vw,21px);font-weight:600;letter-spacing:.2px}
+header .sub{font-size:12.5px;color:var(--muted)}
+header .spacer{flex:1}
+.icon-btn{background:transparent;border:1px solid var(--line);border-radius:999px;min-width:38px;height:38px;padding:0 12px;cursor:pointer;color:var(--y);transition:background var(--t),border-color var(--t)}
+.icon-btn:hover{border-color:var(--y-dim);background:#15130a}
+.help-btn{font-weight:700;font-size:17px;padding:0}
+
+/* ---------- main converter ---------- */
+main{padding:clamp(12px,2.4vw,30px) clamp(12px,3vw,36px) 40px;max-width:1800px;margin:0 auto}
+.converter{display:grid;grid-template-columns:minmax(0,1fr) 270px minmax(0,1fr);gap:clamp(16px,2.6vw,44px);align-items:stretch}
+.pane{display:flex;flex-direction:column;min-width:0}
+.pane-head{display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;margin-bottom:8px;position:relative}
+.pane-head label{font-size:15px;color:var(--y);text-align:center}
+.pane-tools{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+.mini{background:transparent;border:1px solid var(--line);color:var(--y-dim);border-radius:7px;font-size:12px;padding:4px 9px;cursor:pointer;transition:color var(--t),border-color var(--t),background var(--t)}
+.mini:hover{color:var(--y);border-color:var(--y-dim);background:#13110a}
+textarea.box{flex:1;width:100%;min-height:clamp(220px,58vh,760px);resize:vertical;background:#000;color:var(--y);border:1px solid #d8d0a8;border-radius:3px;padding:12px 14px;font:14px/1.55 var(--mono);caret-color:var(--y-strong);overflow-wrap:anywhere}
+textarea.box::placeholder{color:#5f5730}
+textarea.box:focus{outline:none;border-color:var(--y-strong);box-shadow:0 0 0 3px rgba(255,212,0,.16)}
+.pane.drag textarea.box{border-style:dashed;border-color:var(--y-strong);background:#0d0b02}
+.stats{font:12px/1.4 var(--mono);color:var(--muted);margin-top:6px;min-height:17px;text-align:center}
+.pane-foot{display:flex;justify-content:center;margin-top:10px}
+.check{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;color:var(--y);font-size:15px;padding:4px 6px;border-radius:6px}
+.check input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:4px;border:1.5px solid #e9e3c4;background:#fff;margin:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.check input:checked{background:var(--y-strong);border-color:var(--y-strong)}
+.check input:checked::after{content:"";width:5px;height:10px;border:solid #000;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
+.check.small{font-size:13px;color:var(--y-dim)}
+.check.small input{width:15px;height:15px;background:#000;border-color:var(--y-faint)}
+.check.small input:checked::after{width:4px;height:8px}
+
+.center{display:flex;flex-direction:column;justify-content:center;gap:14px;padding-top:44px}
+.actions{display:grid;gap:14px}
+.btn{position:relative;background:#000;border:1px solid var(--y);color:var(--y);min-height:56px;padding:10px 14px;font-size:16px;cursor:pointer;border-radius:2px;transition:background var(--t),color var(--t),box-shadow var(--t)}
+.btn:hover{background:var(--y);color:#000}
+.btn:active{transform:translateY(1px)}
+.btn .k{position:absolute;right:6px;bottom:3px;font:10px var(--mono);opacity:.45}
+.btn:hover .k{opacity:.7}
+.btn.flash{box-shadow:0 0 0 4px rgba(255,212,0,.35)}
+.group-title{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;margin-top:6px}
+.group-title::before,.group-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.more{display:grid;gap:8px}
+select.sel,input.field{background:#000;border:1px solid var(--line);color:var(--y);border-radius:7px;padding:8px 10px;min-height:38px;width:100%}
+select.sel:focus,input.field:focus{outline:none;border-color:var(--y-strong)}
+select.sel option{background:#000;color:var(--y)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn.sm{min-height:40px;font-size:14px;padding:6px 10px;border-color:var(--y-dim)}
+.util{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.util .btn{min-height:38px;font-size:13px;border-color:var(--line);color:var(--y-dim)}
+.util .btn:hover{color:#000}
+
+/* ---------- tools ---------- */
+section.tools{margin-top:clamp(24px,4vw,44px);border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--panel2),var(--panel));overflow:hidden}
+.tablist{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 8px;scrollbar-width:thin}
+.tab{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:13px 16px 11px;cursor:pointer;white-space:nowrap;font-size:14.5px;transition:color var(--t),border-color var(--t)}
+.tab:hover{color:var(--y)}
+.tab[aria-selected="true"]{color:var(--y);border-bottom-color:var(--y-strong)}
+.panel{padding:clamp(14px,2.4vw,24px)}
+.panel[hidden]{display:none}
+.panel p.hint{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.form-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;align-items:end}
+.form-grid label,.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-spacing:.02em}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0;min-height:18px}
+.note.err{color:var(--err)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:16px}
+.card{border:1px solid var(--line-2);border-radius:8px;padding:9px 12px;background:#050503;min-width:0;cursor:pointer;transition:border-color var(--t)}
+.card:hover{border-color:var(--y-faint)}
+.card .t{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between}
+.card .t span:last-child{text-transform:none;letter-spacing:0;opacity:.7}
+.card .v{font:14px/1.45 var(--mono);color:var(--text);overflow-wrap:anywhere;margin-top:3px}
+.bits{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:18px}
+.byte{display:flex;flex-direction:column;gap:3px}
+.byte .bi{font:10px var(--mono);color:var(--muted);display:flex;justify-content:space-between}
+.byte .cells{display:flex;gap:2px}
+.bit{width:22px;height:28px;border:1px solid var(--line);background:#000;color:var(--y-faint);font:13px var(--mono);cursor:pointer;border-radius:3px;padding:0;transition:background var(--t),color var(--t)}
+.bit.on{background:var(--y);color:#000;border-color:var(--y)}
+.bit:hover{border-color:var(--y-dim)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btnrow .btn{min-height:36px;font-size:13.5px;border-color:var(--y-dim)}
+
+table.data{width:100%;border-collapse:collapse;font:13px/1.4 var(--mono)}
+table.data th{font:600 11.5px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b0a05;z-index:1}
+table.data td{padding:6px 10px;border-bottom:1px solid var(--line-2);color:var(--text);vertical-align:top;overflow-wrap:anywhere}
+table.data tr.click{cursor:pointer}
+table.data tr.click:hover td{background:#14120a}
+table.data td.ch{font-size:17px;color:var(--y);text-align:center;white-space:nowrap}
+table.data td.copy{cursor:copy}
+table.data td.copy:hover{color:var(--y)}
+.scroll{max-height:520px;overflow:auto;border:1px solid var(--line-2);border-radius:8px}
+.hash-out{word-break:break-all}
+.hash-row td:first-child{white-space:nowrap;color:var(--y);font-family:var(--sans);font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+.toolbar > div{min-width:150px}
+
+/* ---------- toast ---------- */
+.toast-wrap{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:50;width:min(560px,calc(100vw - 24px));pointer-events:none}
+.toast{background:#141206;border:1px solid var(--y-dim);color:var(--y);padding:10px 14px;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:14px;animation:tin .18s ease-out}
+.toast.err{border-color:var(--err);color:#ffd2cc;background:#1a0b08}
+.toast.ok{border-color:#567a3c}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- help dialog ---------- */
+dialog#help{background:#070705;color:var(--y);border:1px solid var(--y-dim);border-radius:14px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 40px)}
+dialog#help::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(2px)}
+.help-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#070705}
+.help-head h2{margin:0;font-size:18px}
+.help-body{padding:6px 20px 20px;overflow:auto}
+.help-body h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.help-body table{width:100%;border-collapse:collapse;font-size:14px}
+.help-body td{padding:6px 8px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--text)}
+.help-body td:first-child{white-space:nowrap;width:1%;color:var(--y)}
+kbd{font:12px var(--mono);border:1px solid var(--y-faint);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#111;color:var(--y)}
+.help-body p{color:var(--text);font-size:14px;margin:8px 0}
+
+footer{color:var(--muted);text-align:center;font-size:12.5px;padding:0 16px 28px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .converter{grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr)}
+  .btn{font-size:14.5px}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .form-grid .wide{grid-column:1/-1}
+}
+@media (max-width:900px){
+  .converter{grid-template-columns:1fr;gap:18px}
+  .center{padding-top:0;order:2}
+  .pane.out{order:3}
+  .actions{grid-template-columns:repeat(3,1fr);gap:10px}
+  .btn{min-height:50px;font-size:14px}
+  .more{grid-template-columns:1fr 1fr;align-items:end}
+  .more .group-title{grid-column:1/-1}
+  textarea.box{min-height:clamp(170px,28vh,340px)}
+}
+@media (max-width:560px){
+  header.top{padding:12px 14px}
+  header .sub{display:none}
+  .actions{grid-template-columns:1fr 1fr;gap:8px}
+  .btn{min-height:48px;font-size:13.5px;padding:8px 8px}
+  .btn .k{display:none}
+  .more{grid-template-columns:1fr}
+  .pane-head{justify-content:flex-start}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .cards{grid-template-columns:1fr}
+  .bit{width:19px;height:26px;font-size:12px}
+  .tab{padding:12px 12px 10px;font-size:14px}
+  table.data{font-size:12px}
+  table.data th,table.data td{padding:5px 6px}
+  .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true">01</div>
+  <div>
+    <h1>Convert Text to Binary</h1>
+    <div class="sub">Binary-Converter · binary, hex, Base64, number bases, bitwise &amp; hashes</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn help-btn" id="helpBtn" title="Help and keyboard shortcuts (?)" aria-label="Help and keyboard shortcuts">?</button>
+</header>
+
+<main>
+  <div class="converter">
+    <!-- INPUT -->
+    <section class="pane in" id="paneIn">
+      <div class="pane-head">
+        <label for="txtIn" id="lblIn">Input Text</label>
+        <div class="pane-tools">
+          <button class="mini" data-copy="txtIn" title="Copy input">Copy</button>
+          <button class="mini" data-clear="txtIn" title="Clear input">Clear</button>
+        </div>
+      </div>
+      <textarea id="txtIn" class="box" spellcheck="false" autocomplete="off" placeholder="Type or paste text here, drop a file, or tick “Read from File”…"></textarea>
+      <div class="stats" id="statsIn" aria-live="off"></div>
+      <div class="pane-foot">
+        <label class="check"><input type="checkbox" id="chkRead"> Read from File</label>
+        <input type="file" id="fileIn" accept=".txt,text/*,*/*" hidden>
+      </div>
+    </section>
+
+    <!-- CENTER BUTTONS -->
+    <div class="center">
+      <div class="actions" role="group" aria-label="Conversions">
+        <button class="btn" data-act="enc" data-codec="bin8">Convert to 8-Bit Binary<span class="k">Alt+1</span></button>
+        <button class="btn" data-act="dec" data-codec="bin8">8-Bit Binary to Text<span class="k">Alt+2</span></button>
+        <button class="btn" data-act="enc" data-codec="bin16">Convert to 16-Bit Binary<span class="k">Alt+3</span></button>
+        <button class="btn" data-act="dec" data-codec="bin16">16-Bit Binary to Text<span class="k">Alt+4</span></button>
+        <button class="btn" data-act="enc" data-codec="hex">Convert to Hex<span class="k">Alt+5</span></button>
+        <button class="btn" data-act="dec" data-codec="hex">Hex to Text<span class="k">Alt+6</span></button>
+      </div>
+      <div class="more">
+        <div class="group-title">More formats</div>
+        <div>
+          <label class="sr-only" for="codecSel">Format</label>
+          <select id="codecSel" class="sel"></select>
+        </div>
+        <div class="row2">
+          <button class="btn sm" id="moreEnc" title="Encode input into the chosen format (Ctrl+Enter)">Encode →</button>
+          <button class="btn sm" id="moreDec" title="Decode the output back to text (Ctrl+Shift+Enter)">← Decode</button>
+        </div>
+      </div>
+      <div class="util">
+        <button class="btn" id="swapBtn" title="Swap input and output (Alt+S)">⇄ Swap</button>
+        <button class="btn" data-copy="txtOut" title="Copy output (Alt+C)">Copy</button>
+        <button class="btn" id="clearAll" title="Clear both boxes (Alt+L)">Clear</button>
+      </div>
+      <label class="check small" title="The original app moved text from one box to the other"><input type="checkbox" id="chkMove" checked> Clear source box after converting</label>
+    </div>
+
+    <!-- OUTPUT -->
+    <section class="pane out" id="paneOut">
+      <div class="pane-head">
+        <label for="txtOut" id="lblOut">Output 8-bit Binary</label>
+        <div class="pane-tools">
+          <button class="mini" data-copy="txtOut" title="Copy output">Copy</button>
+          <button class="mini" data-clear="txtOut" title="Clear output">Clear</button>
+        </div>
+      </div>
+      <textarea id="txtOut" class="box" spellcheck="false" autocomplete="off" placeholder="Converted output appears here. Paste binary, hex, Base64… here to decode it back to text."></textarea>
+      <div class="stats" id="statsOut" aria-live="off"></div>
+      <div class="pane-foot">
+        <label class="check" title="Each conversion result is also downloaded as a .txt file"><input type="checkbox" id="chkWrite"> Write To File</label>
+      </div>
+    </section>
+  </div>
+
+  <!-- TOOLS -->
+  <section class="tools" aria-label="Programmer tools">
+    <div class="tablist" role="tablist" aria-label="Tools">
+      <button class="tab" role="tab" id="tab-num" aria-controls="p-num" aria-selected="true">Number Bases</button>
+      <button class="tab" role="tab" id="tab-bit" aria-controls="p-bit" aria-selected="false" tabindex="-1">Bitwise</button>
+      <button class="tab" role="tab" id="tab-hash" aria-controls="p-hash" aria-selected="false" tabindex="-1">Hashes</button>
+      <button class="tab" role="tab" id="tab-insp" aria-controls="p-insp" aria-selected="false" tabindex="-1">Character Inspector</button>
+      <button class="tab" role="tab" id="tab-ascii" aria-controls="p-ascii" aria-selected="false" tabindex="-1">ASCII Table</button>
+    </div>
+
+    <!-- Number bases -->
+    <div class="panel" id="p-num" role="tabpanel" aria-labelledby="tab-num">
+      <p class="hint">Convert a whole number between any bases from 2 to 36. Prefixes <code>0x</code>, <code>0b</code>, <code>0o</code> are detected automatically, negatives use two's complement, and decimals like <code>3.14</code> show their IEEE-754 bits. Click any bit to flip it.</p>
+      <div class="form-grid">
+        <div class="wide"><label for="numVal">Value</label><input id="numVal" class="field" value="0x48656C6C" spellcheck="false" autocomplete="off" inputmode="text"></div>
+        <div><label for="numFrom">From base</label><select id="numFrom" class="sel"></select></div>
+        <div><label for="numWidth">Width</label>
+          <select id="numWidth" class="sel">
+            <option value="auto">Auto</option><option value="8">8-bit (byte)</option><option value="16">16-bit (word)</option>
+            <option value="32">32-bit (dword)</option><option value="64">64-bit (qword)</option><option value="128">128-bit</option>
+          </select></div>
+        <div><label for="numTo">Also show base</label><select id="numTo" class="sel"></select></div>
+      </div>
+      <div class="note" id="numNote" aria-live="polite"></div>
+      <div class="cards" id="numCards"></div>
+      <div class="bits" id="numBits" aria-label="Bits, most significant first"></div>
+      <div class="btnrow">
+        <button class="btn" id="numSwapEnd">Swap byte order</button>
+        <button class="btn" id="numNeg">Negate</button>
+        <button class="btn" id="numNot">Invert bits (NOT)</button>
+        <button class="btn" id="numToBit">Send to Bitwise A</button>
+      </div>
+    </div>
+
+    <!-- Bitwise -->
+    <div class="panel" id="p-bit" role="tabpanel" aria-labelledby="tab-bit" hidden>
+      <p class="hint">Operands accept decimal, <code>0x</code> hex, <code>0b</code> binary or <code>0o</code> octal, including negatives. Results are masked to the chosen width. Click a cell to copy it.</p>
+      <div class="form-grid">
+        <div><label for="bitA">A</label><input id="bitA" class="field" value="0b11001010" spellcheck="false" autocomplete="off"></div>
+        <div><label for="bitB">B</label><input id="bitB" class="field" value="0x0F" spellcheck="false" autocomplete="off"></div>
+        <div><label for="bitN">Shift / rotate by n</label><input id="bitN" class="field" type="number" min="0" max="128" value="2"></div>
+        <div><label for="bitW">Width</label>
+          <select id="bitW" class="sel"><option value="8" selected>8-bit</option><option value="16">16-bit</option><option value="32">32-bit</option><option value="64">64-bit</option></select></div>
+      </div>
+      <div class="note" id="bitNote" aria-live="polite"></div>
+      <div class="scroll" style="margin-top:12px">
+        <table class="data" id="bitTable"><thead><tr><th>Operation</th><th>Binary</th><th>Hex</th><th>Unsigned</th><th class="hide-sm">Signed</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <!-- Hashes -->
+    <div class="panel" id="p-hash" role="tabpanel" aria-labelledby="tab-hash" hidden>
+      <p class="hint">Text is hashed as UTF-8 bytes. SHA hashes use your browser's Web Crypto; nothing leaves this page. Click a hash to copy it.</p>
+      <div class="toolbar">
+        <div><span class="lbl" id="hashSrcL">Source</span>
+          <select id="hashSrc" class="sel" aria-labelledby="hashSrcL"><option value="in">Input box</option><option value="out">Output box</option><option value="file" disabled>File (choose one…)</option></select></div>
+        <div><span class="lbl" id="hashFmtL">Format</span>
+          <select id="hashFmt" class="sel" aria-labelledby="hashFmtL"><option value="hex">hex (lowercase)</option><option value="HEX">HEX (uppercase)</option><option value="b64">Base64</option></select></div>
+        <div><button class="btn sm" id="hashFileBtn" style="width:100%">Hash a file…</button><input type="file" id="hashFile" hidden></div>
+      </div>
+      <div class="note" id="hashNote" aria-live="polite"></div>
+      <div class="scroll"><table class="data"><tbody id="hashBody"></tbody></table></div>
+    </div>
+
+    <!-- Inspector -->
+    <div class="panel" id="p-insp" role="tabpanel" aria-labelledby="tab-insp" hidden>
+      <p class="hint">Every character (code point) with its UTF-8 bytes and UTF-16 code units. Emoji outside the Basic Multilingual Plane take 4 UTF-8 bytes and a UTF-16 surrogate pair.</p>
+      <div class="toolbar">
+        <div><span class="lbl" id="inspSrcL">Source</span>
+          <select id="inspSrc" class="sel" aria-labelledby="inspSrcL"><option value="in">Input box</option><option value="out">Output box</option></select></div>
+      </div>
+      <div class="note" id="inspNote"></div>
+      <div class="scroll"><table class="data" id="inspTable"><thead><tr><th>#</th><th>Char</th><th>Code point</th><th>Decimal</th><th>UTF-8 bytes</th><th>UTF-16</th><th class="hide-sm">UTF-8 binary</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <!-- ASCII -->
+    <div class="panel" id="p-ascii" role="tabpanel" aria-labelledby="tab-ascii" hidden>
+      <p class="hint">Click a row to insert that character into the Input box at the cursor.</p>
+      <div class="toolbar">
+        <label class="check small"><input type="checkbox" id="asciiExt"> Show Latin-1 extension (128–255)</label>
+      </div>
+      <div class="scroll"><table class="data" id="asciiTable"><thead><tr><th>Dec</th><th>Hex</th><th>Oct</th><th>Binary</th><th>Char</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+</main>
+<footer>Everything runs locally in your browser. Press <kbd>?</kbd> for help.</footer>
+
+<div class="toast-wrap" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="help-head">
+    <h2 id="helpTitle">Help &amp; shortcuts</h2>
+    <button class="icon-btn" id="helpClose" aria-label="Close help">✕</button>
+  </div>
+  <div class="help-body">
+    <p>Type text in <b>Input Text</b> and press a <b>Convert</b> button; the result appears in the output box. The <b>… to Text</b> buttons read the output box and put the text back into the input box. Like the original app, the source box is cleared after converting; untick <i>Clear source box after converting</i> to keep it.</p>
+    <h3>Original buttons</h3>
+    <table>
+      <tr><td><kbd>Alt</kbd>+<kbd>1</kbd></td><td>Convert to 8-Bit Binary (UTF-8 bytes, e.g. <code>01001000</code>)</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>2</kbd></td><td>8-Bit Binary to Text (spaced groups or one continuous run)</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>3</kbd></td><td>Convert to 16-Bit Binary (UTF-16 code units; emoji become a surrogate pair)</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>4</kbd></td><td>16-Bit Binary to Text</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>5</kbd></td><td>Convert to Hex (UTF-8 bytes, e.g. <code>48 65</code>)</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>6</kbd></td><td>Hex to Text (accepts <code>48 65</code>, <code>4865</code>, <code>0x48,0x65</code>, <code>\x48</code>, <code>%48</code>)</td></tr>
+      <tr><td>Read from File</td><td>Tick to open a local text file into the input box (<kbd>Alt</kbd>+<kbd>O</kbd>). You can also drop a file on either box.</td></tr>
+      <tr><td>Write To File</td><td>While ticked, every conversion result is also downloaded as a <code>.txt</code> file (<kbd>Alt</kbd>+<kbd>W</kbd> toggles it).</td></tr>
+    </table>
+    <h3>More formats</h3>
+    <table>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Encode the input with the format chosen under <i>More formats</i></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Decode the output with that format</td></tr>
+      <tr><td>Formats</td><td>Octal, decimal bytes, Unicode code points (U+), Base64, Base64URL, URL encoding, HTML entities, JSON string, \u escapes, ROT13, ROT47, Morse code, and the three originals.</td></tr>
+    </table>
+    <h3>Other keys</h3>
+    <table>
+      <tr><td><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Swap input and output</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>C</kbd></td><td>Copy output</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>L</kbd></td><td>Clear both boxes</td></tr>
+      <tr><td><kbd>?</kbd> or <kbd>F1</kbd></td><td>Open this help (when not typing in a box)</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close this help</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Move between tool tabs when a tab is focused</td></tr>
+    </table>
+    <h3>Tools</h3>
+    <table>
+      <tr><td>Number Bases</td><td>Bases 2–36, 8/16/32/64/128-bit widths, signed and unsigned, big- and little-endian bytes, IEEE-754 float view and clickable bits.</td></tr>
+      <tr><td>Bitwise</td><td>AND, OR, XOR, NOT, NAND, NOR, XNOR, shifts (logical and arithmetic) and rotates.</td></tr>
+      <tr><td>Hashes</td><td>CRC-32, SHA-1, SHA-256, SHA-384 and SHA-512 of either box or of a file.</td></tr>
+      <tr><td>Character Inspector</td><td>Code point, UTF-8 bytes and UTF-16 units for every character.</td></tr>
+      <tr><td>ASCII Table</td><td>0–127 with control-code names, plus optional Latin-1 128–255.</td></tr>
+    </table>
+    <h3>Counters</h3>
+    <p>Under each box: <b>chars</b> = what you see (grapheme clusters), <b>code points</b>, <b>UTF-16</b> units (what JavaScript and .NET count as length), <b>UTF-8 bytes</b> and lines.</p>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const txtIn = $('#txtIn'), txtOut = $('#txtOut');
+const lblIn = $('#lblIn'), lblOut = $('#lblOut');
+const enc = new TextEncoder();
+class ConvError extends Error {}
+
+/* ======================= storage ======================= */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('binconv.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('binconv.' + k, JSON.stringify(v)); } catch {} }
+};
+
+/* ======================= toast ======================= */
+function toast(msg, kind = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+  el.textContent = msg;
+  const wrap = $('#toasts');
+  wrap.appendChild(el);
+  while (wrap.children.length > 3) wrap.firstChild.remove();
+  setTimeout(() => el.remove(), kind === 'err' ? 6500 : 2600);
+}
+
+/* ======================= byte helpers ======================= */
+const utf8 = s => enc.encode(s);
+function latin1(bytes) {
+  let o = '';
+  for (let i = 0; i < bytes.length; i += 8192) o += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return o;
+}
+function fromBytes(bytes) {
+  try { return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }; }
+  catch { return { text: latin1(bytes), note: 'Those bytes are not valid UTF-8, so each byte was read as one Latin-1 character.' }; }
+}
+function fromUnits(units) {
+  let o = '';
+  for (let i = 0; i < units.length; i += 8192) o += String.fromCharCode.apply(null, units.slice(i, i + 8192));
+  return o;
+}
+function fromCodePoints(cps) {
+  for (const c of cps) if (!(c >= 0 && c <= 0x10FFFF)) throw new ConvError(`${c} is beyond the last Unicode code point (U+10FFFF).`);
+  let o = '';
+  for (let i = 0; i < cps.length; i += 8192) o += String.fromCodePoint.apply(null, cps.slice(i, i + 8192));
+  return o;
+}
+const hasLoneSurrogate = s => /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(s);
+const tokensOf = s => s.replace(/[,;]/g, ' ').trim().split(/\s+/).filter(Boolean);
+const chunk = (s, n) => { const a = []; for (let i = 0; i < s.length; i += n) a.push(s.slice(i, i + n)); return a; };
+const shorten = t => t.length > 24 ? t.slice(0, 22) + '…' : t;
+
+/* Parse groups of digits as bytes, falling back to code points when groups are wider than a byte
+   (that is the format the original desktop app wrote for characters above 255). */
+function decodeGroups(s, { base, re, byteDigits, name, maxByte = 255 }) {
+  let toks = tokensOf(s);
+  if (!toks.length) throw new ConvError('Nothing to decode.');
+  if (toks.length === 1 && byteDigits && toks[0].length > byteDigits) {
+    if (!re.test(toks[0])) throw new ConvError(`"${shorten(toks[0])}" is not valid ${name}.`);
+    if (toks[0].length % byteDigits) throw new ConvError(`That continuous ${name} run has ${toks[0].length} digits, which is not a multiple of ${byteDigits}.`);
+    toks = chunk(toks[0], byteDigits);
+  }
+  const vals = toks.map(t => {
+    if (!re.test(t)) throw new ConvError(`"${shorten(t)}" is not valid ${name}.`);
+    return parseInt(t, base);
+  });
+  if (vals.some(v => v > maxByte)) {
+    return { text: fromCodePoints(vals), note: `Groups larger than one byte were read as character codes.` };
+  }
+  return fromBytes(Uint8Array.from(vals));
+}
+
+/* ======================= codecs ======================= */
+const MORSE = { A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+  0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',
+  '.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.','(':'-.--.',')':'-.--.-','&':'.-...',':':'---...',';':'-.-.-.','=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','$':'...-..-','@':'.--.-.' };
+const MORSE_R = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
+const rot13 = s => s.replace(/[A-Za-z]/g, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b); });
+const rot47 = s => s.replace(/[!-~]/g, c => String.fromCharCode(33 + (c.charCodeAt(0) - 33 + 47) % 94));
+const b64enc = bytes => btoa(latin1(bytes));
+function b64dec(s, url) {
+  let t = s.replace(/\s+/g, '');
+  if (!t) throw new ConvError('Nothing to decode.');
+  t = t.replace(/-/g, '+').replace(/_/g, '/');
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(t)) throw new ConvError(`That is not valid ${url ? 'Base64URL' : 'Base64'} — only A–Z, a–z, 0–9, ${url ? '- and _' : '+ and /'} (and = padding) are allowed.`);
+  t = t.replace(/=+$/, '');
+  if (t.length % 4 === 1) throw new ConvError('That Base64 text has the wrong length (one character too many or too few).');
+  t += '='.repeat((4 - t.length % 4) % 4);
+  const bin = atob(t);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return fromBytes(bytes);
+}
+const htmlDecoder = document.createElement('textarea');
+
+const CODECS = {
+  bin8: {
+    label: '8-bit Binary (UTF-8 bytes)', out: '8-bit Binary', back: 'Text (from 8-bit Binary)', fEnc: 'binary_output.txt', fDec: 'text_from_binary.txt',
+    enc: s => Array.from(utf8(s), b => b.toString(2).padStart(8, '0')).join(' '),
+    dec: s => decodeGroups(s.replace(/0b/gi, ' '), { base: 2, re: /^[01]{1,21}$/, byteDigits: 8, name: 'binary' })
+  },
+  bin16: {
+    label: '16-bit Binary (UTF-16 units)', out: '16-bit Unicode Binary', back: 'Text (from 16-bit Unicode Binary)', fEnc: 'unicode_binary_output.txt', fDec: 'text_from_unicode.txt',
+    enc: s => { const a = []; for (let i = 0; i < s.length; i++) a.push(s.charCodeAt(i).toString(2).padStart(16, '0')); return a.join(' '); },
+    dec: s => {
+      let toks = tokensOf(s.replace(/0b/gi, ' '));
+      if (!toks.length) throw new ConvError('Nothing to decode.');
+      if (toks.length === 1 && toks[0].length > 16) {
+        if (!/^[01]+$/.test(toks[0])) throw new ConvError(`"${shorten(toks[0])}" is not valid binary.`);
+        if (toks[0].length % 16) throw new ConvError(`That continuous binary run has ${toks[0].length} bits, which is not a multiple of 16.`);
+        toks = chunk(toks[0], 16);
+      }
+      const units = toks.map(t => { if (!/^[01]{1,16}$/.test(t)) throw new ConvError(`"${shorten(t)}" is not a 16-bit binary group.`); return parseInt(t, 2); });
+      const text = fromUnits(units);
+      return hasLoneSurrogate(text) ? { text, note: 'Contains an unpaired surrogate (half of an emoji or other character above U+FFFF).' } : { text };
+    }
+  },
+  hex: {
+    label: 'Hex (UTF-8 bytes)', out: 'Hexadecimal', back: 'Text (from Hexadecimal)', fEnc: 'hex_output.txt', fDec: 'text_from_hex.txt',
+    enc: s => Array.from(utf8(s), b => b.toString(16).toUpperCase().padStart(2, '0')).join(' '),
+    dec: s => decodeGroups(s.replace(/0x|\\x|%|U\+/gi, ' ').replace(/[:\-]/g, ' '), { base: 16, re: /^[0-9a-f]{1,6}$/i, byteDigits: 2, name: 'hex' })
+  },
+  oct: {
+    label: 'Octal (UTF-8 bytes)', out: 'Octal', back: 'Text (from Octal)', fEnc: 'octal_output.txt', fDec: 'text_from_octal.txt',
+    enc: s => Array.from(utf8(s), b => b.toString(8).padStart(3, '0')).join(' '),
+    dec: s => decodeGroups(s.replace(/0o|\\/gi, ' '), { base: 8, re: /^[0-7]{1,8}$/, byteDigits: 3, name: 'octal' })
+  },
+  dec: {
+    label: 'Decimal (UTF-8 bytes)', out: 'Decimal bytes', back: 'Text (from Decimal)', fEnc: 'decimal_output.txt', fDec: 'text_from_decimal.txt',
+    enc: s => Array.from(utf8(s)).join(' '),
+    dec: s => decodeGroups(s, { base: 10, re: /^\d{1,7}$/, byteDigits: 0, name: 'decimal' })
+  },
+  cp: {
+    label: 'Unicode code points (U+)', out: 'Unicode code points', back: 'Text (from code points)', fEnc: 'codepoints_output.txt', fDec: 'text_from_codepoints.txt',
+    enc: s => Array.from(s, c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' '),
+    dec: s => {
+      const toks = tokensOf(s.replace(/U\+|\\u\{|\\u|\}|0x/gi, ' '));
+      if (!toks.length) throw new ConvError('Nothing to decode.');
+      return { text: fromCodePoints(toks.map(t => { if (!/^[0-9a-f]{1,6}$/i.test(t)) throw new ConvError(`"${shorten(t)}" is not a hex code point.`); return parseInt(t, 16); })) };
+    }
+  },
+  b64: {
+    label: 'Base64', out: 'Base64', back: 'Text (from Base64)', fEnc: 'base64_output.txt', fDec: 'text_from_base64.txt',
+    enc: s => b64enc(utf8(s)), dec: s => b64dec(s, false)
+  },
+  b64url: {
+    label: 'Base64URL (no padding)', out: 'Base64URL', back: 'Text (from Base64URL)', fEnc: 'base64url_output.txt', fDec: 'text_from_base64url.txt',
+    enc: s => b64enc(utf8(s)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), dec: s => b64dec(s, true)
+  },
+  url: {
+    label: 'URL encoding (%XX)', out: 'URL-encoded', back: 'Text (from URL encoding)', fEnc: 'url_encoded.txt', fDec: 'text_from_url.txt',
+    enc: s => encodeURIComponent(s),
+    dec: s => { try { return { text: decodeURIComponent(s.trim()) }; } catch { throw new ConvError('That is not valid URL encoding — a % must be followed by two hex digits that form valid UTF-8.'); } }
+  },
+  html: {
+    label: 'HTML entities', out: 'HTML entities', back: 'Text (from HTML entities)', fEnc: 'html_entities.txt', fDec: 'text_from_html.txt',
+    enc: s => Array.from(s, c => {
+      const m = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      if (m) return m;
+      const cp = c.codePointAt(0);
+      return cp > 126 ? '&#x' + cp.toString(16).toUpperCase() + ';' : c;
+    }).join(''),
+    dec: s => ({ text: s.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]{1,31});/gi, m => { htmlDecoder.innerHTML = m; return htmlDecoder.value; }) })
+  },
+  json: {
+    label: 'JSON string', out: 'JSON string', back: 'Text (from JSON string)', fEnc: 'json_string.txt', fDec: 'text_from_json.txt',
+    enc: s => JSON.stringify(s),
+    dec: s => {
+      let t = s.trim();
+      if (!t.startsWith('"')) t = '"' + t + '"';
+      let v; try { v = JSON.parse(t); } catch (e) { throw new ConvError('That is not a valid JSON string: ' + e.message); }
+      if (typeof v !== 'string') throw new ConvError('That JSON value is not a string.');
+      return { text: v };
+    }
+  },
+  uesc: {
+    label: 'Unicode escapes (\\uXXXX)', out: 'Unicode escapes', back: 'Text (from \\u escapes)', fEnc: 'unicode_escapes.txt', fDec: 'text_from_escapes.txt',
+    enc: s => { let o = ''; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); o += c === 92 ? '\\\\' : (c >= 32 && c < 127) ? s[i] : '\\u' + c.toString(16).toUpperCase().padStart(4, '0'); } return o; },
+    dec: s => ({ text: s.replace(/\\u\{([0-9a-f]{1,6})\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})|\\([nrtbf0\\'"])/gi, (m, a, b, c, d) => {
+      if (a) return String.fromCodePoint(parseInt(a, 16));
+      if (b) return String.fromCharCode(parseInt(b, 16));
+      if (c) return String.fromCharCode(parseInt(c, 16));
+      return { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', 0: '\0', '\\': '\\', "'": "'", '"': '"' }[d];
+    }) })
+  },
+  rot13: { label: 'ROT13', out: 'ROT13', back: 'Text (from ROT13)', fEnc: 'rot13_output.txt', fDec: 'text_from_rot13.txt', enc: rot13, dec: s => ({ text: rot13(s) }) },
+  rot47: { label: 'ROT47', out: 'ROT47', back: 'Text (from ROT47)', fEnc: 'rot47_output.txt', fDec: 'text_from_rot47.txt', enc: rot47, dec: s => ({ text: rot47(s) }) },
+  morse: {
+    label: 'Morse code', out: 'Morse code', back: 'Text (from Morse code)', fEnc: 'morse_output.txt', fDec: 'text_from_morse.txt',
+    enc: s => {
+      const skipped = new Set();
+      const out = s.toUpperCase().split(/\s+/).filter(Boolean).map(w => Array.from(w, c => { if (MORSE[c]) return MORSE[c]; skipped.add(c); return ''; }).filter(Boolean).join(' ')).filter(Boolean).join(' / ');
+      if (skipped.size) setTimeout(() => toast(`Morse has no code for: ${[...skipped].slice(0, 12).join(' ')} — skipped.`), 0);
+      return out;
+    },
+    dec: s => ({ text: s.trim().replace(/[–—]/g, '-').replace(/[·•]/g, '.').split(/\s*[\/|]\s*|\s{3,}/).map(w => w.split(/\s+/).filter(Boolean).map(code => {
+      if (!MORSE_R[code]) throw new ConvError(`"${shorten(code)}" is not a Morse code letter.`);
+      return MORSE_R[code];
+    }).join('')).join(' ') })
+  }
+};
+
+/* ======================= conversions ======================= */
+const chkMove = $('#chkMove'), chkWrite = $('#chkWrite'), chkRead = $('#chkRead');
+chkMove.checked = store.get('move', true);
+chkMove.addEventListener('change', () => store.set('move', chkMove.checked));
+
+function download(content, name) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Downloaded ${name}`, 'ok');
+}
+
+function setVal(el, v) { el.value = v; el.dispatchEvent(new Event('input')); }
+
+function encode(key) {
+  const c = CODECS[key];
+  const src = txtIn.value;
+  if (src.trim() === '') { toast('Type or load some text in the Input box first.'); txtIn.focus(); return; }
+  let result;
+  try { result = c.enc(src); } catch (e) { return toast(e.message || String(e), 'err'); }
+  setVal(txtOut, result);
+  if (chkMove.checked) setVal(txtIn, '');
+  lblOut.textContent = 'Output ' + c.out;
+  lblIn.textContent = 'Input Text';
+  if (chkWrite.checked) download(result, c.fEnc);
+}
+
+function decode(key) {
+  const c = CODECS[key];
+  const src = txtOut.value;
+  if (src.trim() === '') { toast(`Paste some ${c.out} into the Output box first.`); txtOut.focus(); return; }
+  let r;
+  try { r = c.dec(src); }
+  catch (e) {
+    if (e instanceof ConvError) return toast('Could not convert — ' + e.message, 'err');
+    console.error(e); return toast('Could not convert — ' + (e.message || e), 'err');
+  }
+  setVal(txtIn, r.text);
+  if (chkMove.checked) setVal(txtOut, '');
+  lblIn.textContent = 'Input ' + c.back;
+  lblOut.textContent = c.back;
+  if (r.note) toast(r.note);
+  if (chkWrite.checked) download(r.text, c.fDec);
+}
+
+function flash(btn) { if (!btn) return; btn.classList.add('flash'); setTimeout(() => btn.classList.remove('flash'), 220); }
+
+$$('.actions .btn').forEach(b => b.addEventListener('click', () => (b.dataset.act === 'enc' ? encode : decode)(b.dataset.codec)));
+
+const codecSel = $('#codecSel');
+const MORE_ORDER = ['oct', 'dec', 'cp', 'b64', 'b64url', 'url', 'html', 'json', 'uesc', 'rot13', 'rot47', 'morse', 'bin8', 'bin16', 'hex'];
+MORE_ORDER.forEach(k => codecSel.add(new Option(CODECS[k].label, k)));
+codecSel.value = store.get('codec', 'b64');
+if (!CODECS[codecSel.value]) codecSel.value = 'b64';
+codecSel.addEventListener('change', () => store.set('codec', codecSel.value));
+$('#moreEnc').addEventListener('click', () => encode(codecSel.value));
+$('#moreDec').addEventListener('click', () => decode(codecSel.value));
+
+function swap() {
+  const a = txtIn.value, b = txtOut.value;
+  setVal(txtIn, b); setVal(txtOut, a);
+  const la = lblIn.textContent;
+  lblIn.textContent = 'Input Text';
+  if (la !== 'Input Text') lblOut.textContent = 'Output';
+}
+$('#swapBtn').addEventListener('click', swap);
+
+async function copyFrom(id) {
+  const el = document.getElementById(id);
+  if (!el.value) return toast('Nothing to copy.');
+  try { await navigator.clipboard.writeText(el.value); }
+  catch { el.select(); document.execCommand('copy'); }
+  toast(`Copied ${el === txtIn ? 'input' : 'output'} to the clipboard.`, 'ok');
+}
+$$('[data-copy]').forEach(b => b.addEventListener('click', () => copyFrom(b.dataset.copy)));
+$$('[data-clear]').forEach(b => b.addEventListener('click', () => { const el = document.getElementById(b.dataset.clear); setVal(el, ''); el.focus(); }));
+function clearAll() { setVal(txtIn, ''); setVal(txtOut, ''); lblIn.textContent = 'Input Text'; lblOut.textContent = 'Output 8-bit Binary'; txtIn.focus(); }
+$('#clearAll').addEventListener('click', clearAll);
+
+/* ======================= files ======================= */
+const fileIn = $('#fileIn');
+let pickerOpen = false;
+async function loadFileInto(file, target) {
+  if (file.size > 25 * 1024 * 1024) return toast(`${file.name} is larger than 25 MB — too big to load into a text box.`, 'err');
+  const text = await file.text();
+  setVal(target, text);
+  toast(`Loaded ${file.name} (${file.size.toLocaleString()} bytes).`, 'ok');
+}
+function openPicker() { pickerOpen = true; fileIn.value = ''; fileIn.click(); }
+chkRead.addEventListener('change', () => { if (chkRead.checked) openPicker(); });
+fileIn.addEventListener('change', async () => {
+  pickerOpen = false;
+  const f = fileIn.files[0];
+  if (!f) { chkRead.checked = false; return; }
+  try { await loadFileInto(f, txtIn); } catch (e) { toast('Could not read file: ' + e.message, 'err'); chkRead.checked = false; }
+});
+fileIn.addEventListener('cancel', () => { pickerOpen = false; chkRead.checked = false; });
+window.addEventListener('focus', () => {   // fallback for browsers without the "cancel" event
+  if (!pickerOpen) return;
+  setTimeout(() => { if (pickerOpen && !fileIn.files.length) { pickerOpen = false; chkRead.checked = false; } }, 600);
+});
+
+[['#paneIn', txtIn], ['#paneOut', txtOut]].forEach(([sel, target]) => {
+  const pane = $(sel);
+  pane.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); pane.classList.add('drag'); } });
+  pane.addEventListener('dragleave', e => { if (!pane.contains(e.relatedTarget)) pane.classList.remove('drag'); });
+  pane.addEventListener('drop', e => {
+    pane.classList.remove('drag');
+    const f = e.dataTransfer && e.dataTransfer.files[0];
+    if (!f) return;
+    e.preventDefault();
+    loadFileInto(f, target).catch(err => toast('Could not read file: ' + err.message, 'err'));
+  });
+});
+
+/* ======================= stats ======================= */
+const seg = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+function statsText(s) {
+  if (!s) return 'empty';
+  let cps = 0;
+  for (const _ of s) cps++;
+  let g = cps;
+  if (seg && s.length < 300000) { g = 0; for (const _ of seg.segment(s)) g++; }
+  let bytes = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 0x80) bytes += 1; else if (c < 0x800) bytes += 2;
+    else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length && (s.charCodeAt(i + 1) & 0xFC00) === 0xDC00) { bytes += 4; i++; }
+    else bytes += 3;
+  }
+  const lines = s.split('\n').length;
+  const f = n => n.toLocaleString();
+  return `${f(g)} chars · ${f(cps)} code points · ${f(s.length)} UTF-16 · ${f(bytes)} UTF-8 bytes · ${f(lines)} line${lines === 1 ? '' : 's'}`;
+}
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+const updStatsIn = debounce(() => { $('#statsIn').textContent = statsText(txtIn.value); onBoxChange('in'); }, 120);
+const updStatsOut = debounce(() => { $('#statsOut').textContent = statsText(txtOut.value); onBoxChange('out'); }, 120);
+txtIn.addEventListener('input', updStatsIn);
+txtOut.addEventListener('input', updStatsOut);
+
+/* ======================= tabs ======================= */
+const tabs = $$('.tab');
+let activeTab = store.get('tab', 'tab-num');
+function selectTab(id, focus) {
+  tabs.forEach(t => {
+    const on = t.id === id;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    if (on && focus) t.focus();
+  });
+  activeTab = id; store.set('tab', id);
+  refreshTab();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t.id));
+  t.addEventListener('keydown', e => {
+    let j = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = tabs.length - 1;
+    if (j !== null) { e.preventDefault(); selectTab(tabs[j].id, true); }
+  });
+});
+function refreshTab() {
+  if (activeTab === 'tab-hash') runHashes();
+  else if (activeTab === 'tab-insp') renderInspector();
+  else if (activeTab === 'tab-ascii') renderAscii();
+  else if (activeTab === 'tab-bit') renderBitwise();
+  else renderNumber();
+}
+function onBoxChange(which) {
+  if (activeTab === 'tab-hash' && $('#hashSrc').value === which) runHashes();
+  if (activeTab === 'tab-insp' && $('#inspSrc').value === which) renderInspector();
+}
+
+/* ======================= big-number helpers ======================= */
+function parseBig(str, base) {
+  let s = String(str).trim().replace(/[_\s']/g, '');
+  if (!s) throw new ConvError('Enter a value.');
+  let neg = false;
+  if (s[0] === '-') { neg = true; s = s.slice(1); } else if (s[0] === '+') s = s.slice(1);
+  let b = base, detected = null;
+  if (base === 'auto') {
+    const m = s.match(/^0([xbo])/i);
+    if (m) { b = { x: 16, b: 2, o: 8 }[m[1].toLowerCase()]; s = s.slice(2); detected = b; }
+    else if (/^[0-9a-f]+h$/i.test(s) && /[a-f]/i.test(s.slice(0, -1)) || /^[0-9]+h$/i.test(s)) { b = 16; s = s.slice(0, -1); detected = 16; }
+    else if (/^[0-9]+$/.test(s)) b = 10;
+    else if (/^[0-9a-f]+$/i.test(s)) { b = 16; detected = 16; }
+    else b = 10;
+  } else {
+    const pre = { 16: /^0x/i, 2: /^0b/i, 8: /^0o/i }[b];
+    if (pre && pre.test(s)) s = s.slice(2);
+  }
+  if (!s) throw new ConvError('No digits after the prefix.');
+  const B = BigInt(b);
+  let v = 0n;
+  for (const ch of s.toLowerCase()) {
+    const d = parseInt(ch, 36);
+    if (Number.isNaN(d) || d >= b) throw new ConvError(`"${ch}" is not a valid base-${b} digit.`);
+    v = v * B + BigInt(d);
+  }
+  return { v: neg ? -v : v, base: b, detected };
+}
+const bitLen = v => v === 0n ? 0 : v.toString(2).length;
+function autoWidth(v) {
+  for (const w of [8, 16, 32, 64, 128]) {
+    const W = BigInt(w);
+    if (v >= 0n ? v < (1n << W) : v >= -(1n << (W - 1n))) return w;
+  }
+  const bits = v < 0n ? bitLen(-v) + 1 : bitLen(v);
+  return Math.ceil(bits / 8) * 8;
+}
+const modW = (v, w) => { const M = 1n << BigInt(w); return ((v % M) + M) % M; };
+const toSigned = (u, w) => { const W = BigInt(w); return u >= (1n << (W - 1n)) ? u - (1n << W) : u; };
+const groupStr = (s, n, sep = ' ') => { const a = []; for (let i = s.length; i > 0; i -= n) a.unshift(s.slice(Math.max(0, i - n), i)); return a.join(sep); };
+const padBits = (u, w) => u.toString(2).padStart(w, '0');
+const padHex = (u, w) => u.toString(16).toUpperCase().padStart(Math.ceil(w / 4), '0');
+const fmtDec = v => { const neg = v < 0n; const s = (neg ? -v : v).toString(); return (neg ? '−' : '') + groupStr(s, 3, ','); };
+
+/* ======================= Number bases ======================= */
+const numVal = $('#numVal'), numFrom = $('#numFrom'), numWidth = $('#numWidth'), numTo = $('#numTo');
+numFrom.add(new Option('Auto-detect', 'auto'));
+for (let b = 2; b <= 36; b++) {
+  const nm = { 2: ' (binary)', 8: ' (octal)', 10: ' (decimal)', 16: ' (hex)', 36: ' (0–9 A–Z)' }[b] || '';
+  numFrom.add(new Option('Base ' + b + nm, b));
+  numTo.add(new Option('Base ' + b + nm, b));
+}
+numFrom.value = store.get('numFrom', 'auto');
+numWidth.value = store.get('numWidth', 'auto');
+numTo.value = store.get('numTo', '36');
+let numState = null;
+const FLOAT_RE = /^[+-]?((\d[\d_]*)?\.\d+([eE][+-]?\d+)?|\d[\d_]*\.\d*([eE][+-]?\d+)?|\d+[eE][+-]?\d+|inf(inity)?|nan)$/i;
+
+function renderNumber() {
+  const note = $('#numNote'), cards = $('#numCards'), bits = $('#numBits');
+  note.className = 'note'; note.textContent = '';
+  const raw = numVal.value.trim();
+  const fromSel = numFrom.value === 'auto' ? 'auto' : +numFrom.value;
+  let u, w, original = null, isFloat = false, notes = [];
+  try {
+    if ((fromSel === 'auto' || fromSel === 10) && FLOAT_RE.test(raw.replace(/\s/g, ''))) {
+      const x = Number(raw.replace(/[\s_]/g, '').replace(/^([+-]?)inf(inity)?$/i, '$1Infinity'));
+      w = numWidth.value === '32' ? 32 : 64;
+      const dv = new DataView(new ArrayBuffer(8));
+      if (w === 32) { dv.setFloat32(0, x); u = BigInt(dv.getUint32(0)); if (Math.fround(x) !== x && !Number.isNaN(x)) notes.push(`float32 cannot hold ${x} exactly; nearest is ${Math.fround(x)}.`); }
+      else { dv.setFloat64(0, x); u = dv.getBigUint64(0); }
+      isFloat = true;
+      notes.push(`IEEE-754 ${w === 32 ? 'single (float32)' : 'double (float64)'} bits of ${x}.`);
+    } else {
+      const p = parseBig(raw, fromSel);
+      original = p.v;
+      if (p.detected) notes.push(`Read as base ${p.detected}.`);
+      w = numWidth.value === 'auto' ? autoWidth(p.v) : +numWidth.value;
+      const W = BigInt(w);
+      if (p.v >= (1n << W) || p.v < -(1n << (W - 1n))) notes.push(`⚠ ${fmtDec(p.v)} does not fit in ${w} bits — only the low ${w} bits are shown.`);
+      u = modW(p.v, w);
+    }
+  } catch (e) {
+    note.className = 'note err'; note.textContent = e.message || String(e);
+    cards.innerHTML = ''; bits.innerHTML = ''; numState = null; return;
+  }
+  numState = { u, w, isFloat };
+  note.textContent = notes.join(' ');
+  const s = toSigned(u, w);
+  const toB = +numTo.value;
+  const hex = padHex(u, w);
+  const bytesBE = chunk(hex.length % 2 ? '0' + hex : hex, 2);
+  const rows = [
+    ['Binary', groupStr(padBits(u, w), 4), `${w} bits`],
+    ['Hexadecimal', '0x' + groupStr(hex, 4, '_'), ''],
+    ['Octal', '0o' + u.toString(8), ''],
+    ['Decimal (unsigned)', fmtDec(u), ''],
+    ['Decimal (signed, two’s complement)', fmtDec(s), ''],
+    [`Base ${toB}`, (original !== null && original < 0n ? '-' + (-original).toString(toB) : u.toString(toB)).toUpperCase(), original !== null && original < 0n ? 'signed' : ''],
+    ['Bytes, big-endian', bytesBE.join(' '), `${bytesBE.length} byte${bytesBE.length === 1 ? '' : 's'}`],
+    ['Bytes, little-endian', bytesBE.slice().reverse().join(' '), ''],
+  ];
+  if (w === 32 || w === 64) {
+    const dv = new DataView(new ArrayBuffer(8));
+    let f;
+    if (w === 32) { dv.setUint32(0, Number(u)); f = dv.getFloat32(0); } else { dv.setBigUint64(0, u); f = dv.getFloat64(0); }
+    rows.push([`As float${w} (IEEE-754)`, String(f), isFloat ? '' : 'reinterpreted']);
+  }
+  let ones = 0; for (const c of u.toString(2)) if (c === '1') ones++;
+  rows.push(['Bits set / highest bit', `${ones} set · ${u === 0n ? 'none' : 'bit ' + (bitLen(u) - 1)}`, '']);
+  if (w <= 64 && u > 0n && u <= 0x10FFFFn && !(u >= 0xD800n && u <= 0xDFFFn) && (u & 0xFFFEn) !== 0xFFFEn) rows.push(['As a character', `${String.fromCodePoint(Number(u))}  U+${u.toString(16).toUpperCase().padStart(4, '0')}`, '']);
+  cards.innerHTML = '';
+  for (const [t, v, extra] of rows) {
+    const d = document.createElement('div');
+    d.className = 'card'; d.tabIndex = 0; d.title = 'Click to copy';
+    d.innerHTML = '<div class="t"><span></span><span></span></div><div class="v"></div>';
+    d.querySelector('.t span').textContent = t;
+    d.querySelector('.t span:last-child').textContent = extra;
+    d.querySelector('.v').textContent = v;
+    const copy = () => copyText(v.replace(/[,]/g, '').replace(/−/g, '-'));
+    d.addEventListener('click', copy);
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copy(); } });
+    cards.appendChild(d);
+  }
+  bits.innerHTML = '';
+  if (w > 256) { bits.textContent = `(${w} bits — too many to draw)`; return; }
+  const bstr = padBits(u, w);
+  const frag = document.createDocumentFragment();
+  for (let byte = 0; byte < w / 8; byte++) {
+    const g = document.createElement('div'); g.className = 'byte';
+    const hi = w - 1 - byte * 8;
+    g.innerHTML = `<div class="bi"><span>${hi}</span><span>${hi - 7}</span></div><div class="cells"></div>`;
+    const cells = g.querySelector('.cells');
+    for (let k = 0; k < 8; k++) {
+      const idx = hi - k, on = bstr[byte * 8 + k] === '1';
+      const b = document.createElement('button');
+      b.className = 'bit' + (on ? ' on' : ''); b.textContent = on ? '1' : '0';
+      b.dataset.i = idx;
+      b.setAttribute('aria-label', `bit ${idx}, ${on ? 'on' : 'off'}`);
+      b.setAttribute('aria-pressed', on);
+      cells.appendChild(b);
+    }
+    frag.appendChild(g);
+  }
+  bits.appendChild(frag);
+}
+function setNumber(u, w) {
+  if (numWidth.value === 'auto') { numWidth.value = String(w); store.set('numWidth', numWidth.value); }
+  const fromSel = numFrom.value === 'auto' ? 16 : +numFrom.value;
+  const pre = { 16: '0x', 2: '0b', 8: '0o' }[fromSel] || '';
+  let str = u.toString(fromSel).toUpperCase();
+  if (fromSel === 16) str = str.padStart(Math.ceil(w / 4), '0');
+  numVal.value = pre + str;
+  renderNumber();
+}
+$('#numBits').addEventListener('click', e => {
+  const b = e.target.closest('.bit'); if (!b || !numState) return;
+  const i = BigInt(b.dataset.i);
+  const focusIdx = b.dataset.i;
+  setNumber(numState.u ^ (1n << i), numState.w);
+  const nb = $(`#numBits .bit[data-i="${focusIdx}"]`); if (nb) nb.focus();
+});
+$('#numSwapEnd').addEventListener('click', () => {
+  if (!numState) return;
+  const { u, w } = numState;
+  if (w % 8) return;
+  const bytes = chunk(padHex(u, w), 2).reverse().join('');
+  setNumber(BigInt('0x' + bytes), w);
+});
+$('#numNeg').addEventListener('click', () => { if (numState) setNumber(modW(-numState.u, numState.w), numState.w); });
+$('#numNot').addEventListener('click', () => { if (numState) setNumber(numState.u ^ ((1n << BigInt(numState.w)) - 1n), numState.w); });
+$('#numToBit').addEventListener('click', () => {
+  if (!numState) return;
+  $('#bitA').value = '0x' + padHex(numState.u, numState.w);
+  if ([8, 16, 32, 64].includes(numState.w)) $('#bitW').value = String(numState.w);
+  selectTab('tab-bit', true);
+});
+numVal.addEventListener('input', debounce(renderNumber, 80));
+[numFrom, numWidth, numTo].forEach(el => el.addEventListener('change', () => { store.set(el.id, el.value); renderNumber(); }));
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast('Copied: ' + (t.length > 60 ? t.slice(0, 57) + '…' : t), 'ok'); }
+  catch { toast('Copy failed — the browser blocked clipboard access.', 'err'); }
+}
+
+/* ======================= Bitwise ======================= */
+function renderBitwise() {
+  const note = $('#bitNote'), body = $('#bitTable tbody');
+  note.className = 'note'; note.textContent = '';
+  const w = +$('#bitW').value, W = BigInt(w), M = 1n << W, mask = M - 1n;
+  let A, B;
+  try { A = modW(parseBig($('#bitA').value, 'auto').v, w); B = modW(parseBig($('#bitB').value, 'auto').v, w); }
+  catch (e) { note.className = 'note err'; note.textContent = e.message; body.innerHTML = ''; return; }
+  let n = Math.max(0, Math.floor(+$('#bitN').value || 0));
+  const N = BigInt(n), k = BigInt(n % w);
+  const m = x => ((x % M) + M) % M;
+  const rows = [
+    ['A', A], ['B', B],
+    ['A AND B', A & B], ['A OR B', A | B], ['A XOR B', A ^ B],
+    ['NOT A', A ^ mask], ['NOT B', B ^ mask],
+    ['A NAND B', (A & B) ^ mask], ['A NOR B', (A | B) ^ mask], ['A XNOR B', (A ^ B) ^ mask],
+    [`A << ${n}`, m(A << N)],
+    [`A >> ${n} (arithmetic)`, m(toSigned(A, w) >> N)],
+    [`A >>> ${n} (logical)`, A >> N],
+    [`A ROL ${n}`, k ? m((A << k) | (A >> (W - k))) : A],
+    [`A ROR ${n}`, k ? m((A >> k) | (A << (W - k))) : A],
+  ];
+  body.innerHTML = '';
+  for (const [name, v] of rows) {
+    const tr = body.insertRow();
+    const cells = [name, groupStr(padBits(v, w), 4), '0x' + padHex(v, w), v.toString(), toSigned(v, w).toString()];
+    cells.forEach((c, i) => {
+      const td = tr.insertCell(); td.textContent = c;
+      if (i === 4) td.className = 'hide-sm copy';
+      else if (i > 0) td.className = 'copy';
+      else td.style.cssText = 'font-family:var(--sans);color:var(--y);white-space:nowrap';
+      if (i > 0) { td.title = 'Click to copy'; td.addEventListener('click', () => copyText(c.replace(/ /g, ''))); }
+    });
+  }
+}
+['#bitA', '#bitB', '#bitN'].forEach(s => $(s).addEventListener('input', debounce(renderBitwise, 80)));
+$('#bitW').addEventListener('change', renderBitwise);
+
+/* ======================= Hashes ======================= */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_T[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0; return new Uint8Array([c >>> 24, (c >>> 16) & 255, (c >>> 8) & 255, c & 255]); }
+const HASHES = [['CRC-32', null], ['SHA-1', 'SHA-1'], ['SHA-256', 'SHA-256'], ['SHA-384', 'SHA-384'], ['SHA-512', 'SHA-512']];
+let hashFileBytes = null, hashFileName = '', hashRun = 0;
+function fmtBytes(bytes, f) {
+  if (f === 'b64') return b64enc(bytes);
+  const h = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return f === 'HEX' ? h.toUpperCase() : h;
+}
+async function runHashes() {
+  const run = ++hashRun;
+  const src = $('#hashSrc').value, f = $('#hashFmt').value, note = $('#hashNote'), body = $('#hashBody');
+  let bytes;
+  if (src === 'file') { bytes = hashFileBytes || new Uint8Array(); note.textContent = `File: ${hashFileName} — ${bytes.length.toLocaleString()} bytes.`; }
+  else { bytes = utf8((src === 'in' ? txtIn : txtOut).value); note.textContent = `${bytes.length.toLocaleString()} UTF-8 bytes from the ${src === 'in' ? 'Input' : 'Output'} box${bytes.length ? '' : ' (empty — these are the hashes of nothing)'}.`; }
+  note.className = 'note';
+  const subtle = window.crypto && crypto.subtle;
+  const results = await Promise.all(HASHES.map(async ([name, algo]) => {
+    try {
+      if (!algo) return fmtBytes(crc32(bytes), f);
+      if (!subtle) return 'Web Crypto is not available here (it needs https, localhost or a local file).';
+      return fmtBytes(new Uint8Array(await subtle.digest(algo, bytes)), f);
+    } catch (e) { return 'Error: ' + e.message; }
+  }));
+  if (run !== hashRun) return;
+  body.innerHTML = '';
+  HASHES.forEach(([name], i) => {
+    const tr = body.insertRow(); tr.className = 'hash-row';
+    tr.insertCell().textContent = name;
+    const td = tr.insertCell(); td.className = 'hash-out copy'; td.textContent = results[i]; td.title = 'Click to copy';
+    td.addEventListener('click', () => copyText(results[i]));
+  });
+}
+$('#hashSrc').addEventListener('change', runHashes);
+$('#hashFmt').addEventListener('change', runHashes);
+$('#hashFileBtn').addEventListener('click', () => { $('#hashFile').value = ''; $('#hashFile').click(); });
+$('#hashFile').addEventListener('change', async () => {
+  const f = $('#hashFile').files[0]; if (!f) return;
+  if (f.size > 500 * 1024 * 1024) return toast('That file is over 500 MB — too large to hash in the browser.', 'err');
+  hashFileBytes = new Uint8Array(await f.arrayBuffer()); hashFileName = f.name;
+  const opt = $('#hashSrc option[value="file"]'); opt.disabled = false; opt.textContent = 'File: ' + (f.name.length > 28 ? f.name.slice(0, 26) + '…' : f.name);
+  $('#hashSrc').value = 'file';
+  runHashes();
+});
+
+/* ======================= Inspector ======================= */
+const CTRL = ['NUL','SOH','STX','ETX','EOT','ENQ','ACK','BEL','BS','HT','LF','VT','FF','CR','SO','SI','DLE','DC1','DC2','DC3','DC4','NAK','SYN','ETB','CAN','EM','SUB','ESC','FS','GS','RS','US'];
+const CTRL_DESC = ['Null','Start of heading','Start of text','End of text','End of transmission','Enquiry','Acknowledge','Bell','Backspace','Horizontal tab','Line feed (new line)','Vertical tab','Form feed','Carriage return','Shift out','Shift in','Data link escape','Device control 1 (XON)','Device control 2','Device control 3 (XOFF)','Device control 4','Negative acknowledge','Synchronous idle','End of transmission block','Cancel','End of medium','Substitute','Escape','File separator','Group separator','Record separator','Unit separator'];
+function glyph(ch) {
+  const c = ch.codePointAt(0);
+  if (c < 32) return String.fromCharCode(0x2400 + c);
+  if (c === 32) return '␠';
+  if (c === 127) return '␡';
+  if (c >= 0x80 && c < 0xA0) return '·';
+  if (/\p{M}/u.test(ch)) return '◌' + ch;
+  if (/[\p{Z}\p{Cf}]/u.test(ch)) return '⍽';
+  return ch;
+}
+function renderInspector() {
+  const s = ($('#inspSrc').value === 'in' ? txtIn : txtOut).value;
+  const body = $('#inspTable tbody'), note = $('#inspNote');
+  const LIMIT = 2000;
+  body.innerHTML = '';
+  if (!s) { note.textContent = 'The selected box is empty.'; return; }
+  note.textContent = statsText(s);
+  const frag = document.createDocumentFragment();
+  let i = 0;
+  for (const ch of s) {
+    if (i >= LIMIT) { note.textContent += ` — showing the first ${LIMIT.toLocaleString()} characters.`; break; }
+    const cp = ch.codePointAt(0);
+    const b = utf8(ch);
+    const u16 = []; for (let j = 0; j < ch.length; j++) u16.push(ch.charCodeAt(j).toString(16).toUpperCase().padStart(4, '0'));
+    const tr = document.createElement('tr');
+    const vals = [i + 1, glyph(ch), 'U+' + cp.toString(16).toUpperCase().padStart(4, '0') + (cp < 32 ? ' ' + CTRL[cp] : cp === 127 ? ' DEL' : ''), cp,
+      Array.from(b, x => x.toString(16).toUpperCase().padStart(2, '0')).join(' '), u16.join(' ') + (ch.length > 1 ? ' (pair)' : ''),
+      Array.from(b, x => x.toString(2).padStart(8, '0')).join(' ')];
+    vals.forEach((v, k) => { const td = document.createElement('td'); td.textContent = v; if (k === 1) td.className = 'ch'; if (k === 6) td.className = 'hide-sm'; tr.appendChild(td); });
+    frag.appendChild(tr);
+    i++;
+  }
+  body.appendChild(frag);
+}
+$('#inspSrc').addEventListener('change', renderInspector);
+
+/* ======================= ASCII table ======================= */
+let asciiBuilt = null;
+function renderAscii() {
+  const ext = $('#asciiExt').checked;
+  if (asciiBuilt === ext) return;
+  asciiBuilt = ext;
+  const body = $('#asciiTable tbody');
+  body.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  const max = ext ? 255 : 127;
+  for (let c = 0; c <= max; c++) {
+    const ch = String.fromCharCode(c);
+    let desc;
+    if (c < 32) desc = `${CTRL[c]} — ${CTRL_DESC[c]}`;
+    else if (c === 32) desc = 'Space';
+    else if (c === 127) desc = 'DEL — Delete';
+    else if (c >= 128 && c < 160) desc = 'C1 control (unused in Latin-1 text)';
+    else if (c === 160) desc = 'No-break space';
+    else if (c === 173) desc = 'Soft hyphen';
+    else if (c >= 48 && c <= 57) desc = 'Digit ' + ch;
+    else if (c >= 65 && c <= 90) desc = 'Uppercase ' + ch;
+    else if (c >= 97 && c <= 122) desc = 'Lowercase ' + ch;
+    else desc = c > 160 ? 'Latin-1 · UTF-8 ' + Array.from(utf8(ch), x => x.toString(16).toUpperCase()).join(' ') : 'Punctuation / symbol';
+    const tr = document.createElement('tr');
+    tr.className = 'click'; tr.tabIndex = 0; tr.dataset.c = c; tr.title = 'Insert into input';
+    [c, c.toString(16).toUpperCase().padStart(2, '0'), c.toString(8).padStart(3, '0'), c.toString(2).padStart(8, '0'), glyph(ch), desc]
+      .forEach((v, k) => { const td = document.createElement('td'); td.textContent = v; if (k === 4) td.className = 'ch'; tr.appendChild(td); });
+    frag.appendChild(tr);
+  }
+  body.appendChild(frag);
+}
+function insertChar(c) {
+  const ch = String.fromCharCode(c);
+  const s = txtIn.selectionStart ?? txtIn.value.length, e = txtIn.selectionEnd ?? s;
+  txtIn.value = txtIn.value.slice(0, s) + ch + txtIn.value.slice(e);
+  txtIn.selectionStart = txtIn.selectionEnd = s + ch.length;
+  txtIn.dispatchEvent(new Event('input'));
+  toast(`Inserted ${c < 33 || c === 127 ? (CTRL[c] || (c === 32 ? 'space' : 'DEL')) : '“' + ch + '”'} (${c}) into the input.`, 'ok');
+}
+$('#asciiTable').addEventListener('click', e => { const tr = e.target.closest('tr.click'); if (tr) insertChar(+tr.dataset.c); });
+$('#asciiTable').addEventListener('keydown', e => { const tr = e.target.closest('tr.click'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); insertChar(+tr.dataset.c); } });
+$('#asciiExt').addEventListener('change', renderAscii);
+
+/* ======================= help + keyboard ======================= */
+const help = $('#help');
+const openHelp = () => { if (!help.open) help.showModal(); };
+$('#helpBtn').addEventListener('click', openHelp);
+$('#helpClose').addEventListener('click', () => help.close());
+help.addEventListener('click', e => { if (e.target === help) help.close(); });
+
+const ALT_DIGIT = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Digit6: 5, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3, Numpad5: 4, Numpad6: 5 };
+document.addEventListener('keydown', e => {
+  const typing = e.target instanceof Element && e.target.matches('input:not([type=checkbox]), textarea, select');
+  if (e.altKey && !e.ctrlKey && !e.metaKey) {
+    if (e.code in ALT_DIGIT) { e.preventDefault(); const b = $$('.actions .btn')[ALT_DIGIT[e.code]]; flash(b); b.click(); return; }
+    const map = { KeyS: swap, KeyC: () => copyFrom('txtOut'), KeyL: clearAll, KeyO: () => { chkRead.checked = true; openPicker(); }, KeyW: () => { chkWrite.checked = !chkWrite.checked; toast('Write To File is ' + (chkWrite.checked ? 'on — results will be downloaded.' : 'off.')); } };
+    if (map[e.code]) { e.preventDefault(); map[e.code](); return; }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (e.shiftKey) { flash($('#moreDec')); decode(codecSel.value); } else { flash($('#moreEnc')); encode(codecSel.value); }
+    return;
+  }
+  if (e.key === 'F1' || (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); openHelp(); }
+});
+
+/* ======================= init ======================= */
+$('#statsIn').textContent = statsText('');
+$('#statsOut').textContent = statsText('');
+selectTab(tabs.some(t => t.id === activeTab) ? activeTab : 'tab-num');
+// exposed for testing round trips from the console
+window.BinaryConverter = { CODECS, parseBig, crc32 };
+})();
+</script>
+</body>
+</html>
